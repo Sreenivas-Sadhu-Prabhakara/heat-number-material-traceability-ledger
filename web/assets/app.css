@@ -1,0 +1,44 @@
+/* Heat-number traceability ledger — the few pieces the shared kit lacks.
+   Built from the kit's tokens so light and dark both work. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 8px; font-size: .98rem; }
+.panel p.hint, .small { font-size: .85rem; color: var(--ink-3); max-width: 75ch; margin: 0 0 12px; }
+.empty { font-size: .9rem; color: var(--ink-3); }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 720px) { .row3, .row2 { grid-template-columns: 1fr; } }
+
+input[type=date], input[type=file] {
+  width: 100%; font: inherit; font-size: .95rem; padding: 10px 12px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+}
+input[type=checkbox] { accent-color: var(--tool); width: 16px; height: 16px; }
+label.inline, .checks label { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; color: var(--ink-2); margin: 6px 0; }
+.checks { border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px 10px; margin: 0 0 14px; }
+.checks legend { font-size: .85rem; font-weight: 600; color: var(--ink-2); padding: 0 4px; }
+a.btn { display: inline-block; text-decoration: none; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+
+.tablewrap { overflow-x: auto; }
+.breakdown td { vertical-align: top; }
+.breakdown td.acts { white-space: nowrap; text-align: right; }
+.breakdown .muted { color: var(--ink-3); font-size: .82rem; }
+.link { font: inherit; font-size: .82rem; background: none; border: none; color: var(--accent); cursor: pointer; padding: 2px 4px; }
+.link:hover { text-decoration: underline; }
+.link.danger { color: var(--bad); }
+
+.chip { font-family: var(--mono); font-size: .72rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-2); white-space: nowrap; }
+.chip.released { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.chip.quarantine { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.chip.hold, .chip.rejected { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+
+.review { border: 1px solid color-mix(in srgb, var(--tool) 35%, var(--line)); border-radius: var(--radius); padding: 4px 16px 14px; margin: 18px 0; background: color-mix(in srgb, var(--tool) 4%, var(--surface)); }
+
+.datafile { max-width: 38ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tracebox h3 { margin: 18px 0 6px; font-size: .95rem; }
+.warnlist { color: var(--bad); font-size: .85rem; margin: 4px 0 0; padding-left: 18px; }

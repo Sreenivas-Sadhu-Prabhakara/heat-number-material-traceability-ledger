@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Heat-Number Material Traceability Ledger · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Heat-Number Traceability <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag datafile" id="data-file" title="Where your ledger is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Machining &amp; fabrication · India and the Philippines</p>
+    <h1>Heat-number material traceability ledger</h1>
+    <p class="lede">Receive each heat of raw material against its mill certificate, release it only after review, issue it to jobs, count the parts made from it, and ship with a traceability certificate and the mill certificates behind it. When a mill or a customer asks "where did this heat go?", the answer is one click.</p>
+    <div class="who">
+      <span class="pill">Job shops for auto, aerospace, oil &amp; gas, defence</span>
+      <span class="pill reg">EN 10204 2.1 / 2.2 / 3.1 / 3.2 · customer PPAP</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="heats" aria-pressed="true">1 · Receive heats</button>
+    <button type="button" data-tab="jobs" aria-pressed="false">2 · Jobs</button>
+    <button type="button" data-tab="floor" aria-pressed="false">3 · Issue &amp; make</button>
+    <button type="button" data-tab="ship" aria-pressed="false">4 · Ship &amp; certify</button>
+    <button type="button" data-tab="trace" aria-pressed="false">Trace a heat</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Retention &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── heats ───────── -->
+  <section class="card panel" id="panel-heats">
+    <h2>Heat register</h2>
+    <div class="tablewrap">
+      <table class="breakdown" id="heat-table">
+        <thead><tr><th>Status</th><th>Heat / lot</th><th>Grade</th><th>Mill</th><th>Cert</th><th class="num">On hand</th><th class="num">Parts made / shipped</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="heat-empty">No heats yet. Receive the first one below.</p>
+
+    <div class="review" id="review" hidden>
+      <h3 class="sub" id="review-title">Incoming review</h3>
+      <div class="row2">
+        <div class="field">
+          <label for="cert-file">Attach the mill certificate <span class="hint">PDF, PNG or JPEG, kept beside the data file under its SHA-256</span></label>
+          <input type="file" id="cert-file" accept="application/pdf,image/png,image/jpeg">
+        </div>
+        <div class="field">
+          <label>On file now</label>
+          <p id="review-cert" class="small"></p>
+        </div>
+      </div>
+      <fieldset class="checks">
+        <legend>Before release</legend>
+        <label><input type="checkbox" id="chk-mark"> The heat number stamped or tagged on the material matches the certificate</label>
+        <label><input type="checkbox" id="chk-grade"> The grade, specification and size on the certificate match our purchase order</label>
+        <label><input type="checkbox" id="chk-results"> Chemistry and mechanical results reviewed against the specification</label>
+      </fieldset>
+      <div class="field">
+        <label for="review-note">Note <span class="hint">required to hold or reject</span></label>
+        <input type="text" id="review-note" maxlength="300">
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="button" data-status="released">Release to the floor</button>
+        <button class="btn ghost" type="button" data-status="hold">Put on hold</button>
+        <button class="btn ghost" type="button" data-status="rejected">Reject</button>
+        <button class="btn ghost" type="button" data-status="quarantine">Back to quarantine</button>
+        <button class="btn ghost" type="button" id="review-close">Close</button>
+      </div>
+    </div>
+
+    <h3 class="sub" id="heat-form-title">Receive a heat</h3>
+    <form id="heat-form" autocomplete="off">
+      <input type="hidden" name="id" value="0">
+      <div class="row3">
+        <div class="field"><label for="h-heatNo">Heat number</label><input type="text" id="h-heatNo" name="heatNo" required maxlength="60"></div>
+        <div class="field"><label for="h-lotNo">Lot / batch <span class="hint">if any</span></label><input type="text" id="h-lotNo" name="lotNo" maxlength="60"></div>
+        <div class="field"><label for="h-mill">Mill (manufacturer)</label><input type="text" id="h-mill" name="mill" required maxlength="120"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="h-grade">Grade / specification</label><input type="text" id="h-grade" name="grade" required maxlength="120" placeholder="e.g. EN 1.4404 / AISI 316L"></div>
+        <div class="field"><label for="h-form">Form</label><input type="text" id="h-form" name="form" maxlength="60" placeholder="round bar, plate, tube"></div>
+        <div class="field"><label for="h-size">Size</label><input type="text" id="h-size" name="size" maxlength="60"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="h-supplier">Supplier <span class="hint">if not the mill</span></label><input type="text" id="h-supplier" name="supplier" maxlength="120"></div>
+        <div class="field"><label for="h-poNo">Our PO</label><input type="text" id="h-poNo" name="poNo" maxlength="60"></div>
+        <div class="field"><label for="h-receivedOn">Received on</label><input type="date" id="h-receivedOn" name="receivedOn" required></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="h-received">Quantity received</label><input type="text" id="h-received" name="received" inputmode="decimal" required placeholder="e.g. 250.5"></div>
+        <div class="field"><label for="h-unit">Unit</label><select id="h-unit" name="unit"><option value="kg">kg</option><option value="m">metres</option><option value="pcs">pieces</option></select></div>
+        <div class="field"><label for="h-certType">EN 10204 type</label><select id="h-certType" name="certType"></select></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="h-certNo">Certificate number</label><input type="text" id="h-certNo" name="certNo" maxlength="60"></div>
+        <div class="field"><label for="h-certDate">Certificate date</label><input type="date" id="h-certDate" name="certDate"></div>
+        <div class="field"><label for="h-certRef">Paper original kept at <span class="hint">optional</span></label><input type="text" id="h-certRef" name="certRef" maxlength="200"></div>
+      </div>
+      <div class="field"><label for="h-notes">Notes</label><input type="text" id="h-notes" name="notes" maxlength="300"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save heat</button>
+        <button class="btn ghost" type="reset" id="heat-reset">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── jobs ───────── -->
+  <section class="card panel" id="panel-jobs" hidden>
+    <h2>Jobs</h2>
+    <div class="tablewrap">
+      <table class="breakdown" id="job-table">
+        <thead><tr><th>Job</th><th>Customer</th><th>Part</th><th>Material required</th><th>Min. cert</th><th>Heats used</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="job-empty">No jobs yet.</p>
+
+    <h3 class="sub" id="job-form-title">Open a job</h3>
+    <form id="job-form" autocomplete="off">
+      <input type="hidden" name="id" value="0">
+      <div class="row3">
+        <div class="field"><label for="j-jobNo">Job / work order</label><input type="text" id="j-jobNo" name="jobNo" required maxlength="60"></div>
+        <div class="field"><label for="j-customer">Customer</label><input type="text" id="j-customer" name="customer" required maxlength="120"></div>
+        <div class="field"><label for="j-customerPo">Customer PO</label><input type="text" id="j-customerPo" name="customerPo" maxlength="60"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="j-partNo">Part number</label><input type="text" id="j-partNo" name="partNo" required maxlength="60"></div>
+        <div class="field"><label for="j-partRev">Revision</label><input type="text" id="j-partRev" name="partRev" maxlength="20"></div>
+        <div class="field"><label for="j-minCert">Customer accepts at least <span class="hint">from the drawing or PO</span></label><select id="j-minCert" name="minCert"></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="j-grade">Material required <span class="hint">blank = any; must match the heat's grade</span></label><input type="text" id="j-grade" name="grade" maxlength="120"></div>
+        <div class="field"><label for="j-notes">Notes</label><input type="text" id="j-notes" name="notes" maxlength="300"></div>
+      </div>
+      <label class="inline"><input type="checkbox" name="closed"> Job closed (no more material may be issued)</label>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save job</button>
+        <button class="btn ghost" type="reset">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── floor ───────── -->
+  <section class="card panel" id="panel-floor" hidden>
+    <h2>Material ledger</h2>
+    <p class="hint">Issue material from a released heat to a job, return what comes back, scrap what is written off, and count the finished parts made from each heat. Parts can only be shipped once they are counted here against the heat they came from.</p>
+    <form id="move-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="m-kind">Entry</label>
+          <select id="m-kind" name="kind">
+            <option value="issue">Issue material to a job</option>
+            <option value="made">Parts made on a job</option>
+            <option value="return">Return material from a job</option>
+            <option value="scrap">Scrap material from stock</option>
+          </select></div>
+        <div class="field"><label for="m-job">Job</label><select id="m-job" name="jobId"></select></div>
+        <div class="field"><label for="m-heat">Heat</label><select id="m-heat" name="heatId"></select></div>
+      </div>
+      <div class="row3">
+        <div class="field" id="m-qty-field"><label for="m-qty">Quantity <span class="hint" id="m-unit"></span></label><input type="text" id="m-qty" name="qty" inputmode="decimal"></div>
+        <div class="field" id="m-parts-field" hidden><label for="m-parts">Parts made</label><input type="number" id="m-parts" name="parts" min="1" step="1"></div>
+        <div class="field"><label for="m-on">Date</label><input type="date" id="m-on" name="on" required></div>
+        <div class="field"><label for="m-note">Note</label><input type="text" id="m-note" name="note" maxlength="200"></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Record</button></div>
+    </form>
+    <div class="tablewrap">
+      <table class="breakdown" id="move-table">
+        <thead><tr><th>Date</th><th>Entry</th><th>Heat</th><th>Job</th><th class="num">Material</th><th class="num">Parts</th><th>Note</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="move-empty">Nothing recorded yet.</p>
+  </section>
+
+  <!-- ───────── ship ───────── -->
+  <section class="card panel" id="panel-ship" hidden>
+    <h2>Shipments and traceability certificates</h2>
+    <form id="ship-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="s-job">Job</label><select id="s-job" name="jobId"></select></div>
+        <div class="field"><label for="s-shipNo">Shipment number</label><input type="text" id="s-shipNo" name="shipNo" required maxlength="60"></div>
+        <div class="field"><label for="s-shippedOn">Shipped on</label><input type="date" id="s-shippedOn" name="shippedOn" required></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="s-docRef">Invoice / DC / packing list</label><input type="text" id="s-docRef" name="docRef" maxlength="60"></div>
+        <div class="field"><label for="s-parts">Parts shipping <span class="hint">taken oldest heat first</span></label><input type="number" id="s-parts" name="autoParts" min="1" step="1"></div>
+        <div class="field"><label for="s-note">Note</label><input type="text" id="s-note" name="note" maxlength="200"></div>
+      </div>
+      <div id="s-lines"></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Record shipment</button></div>
+    </form>
+    <div class="tablewrap">
+      <table class="breakdown" id="ship-table">
+        <thead><tr><th>Shipped</th><th>Shipment</th><th>Customer</th><th>Job / part</th><th class="num">Parts</th><th>Heats</th><th>Certificate</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="ship-empty">No shipments yet.</p>
+    <p class="note">The traceability certificate states what your ledger records. It flags, on the certificate itself, any heat that is now on hold or rejected, any heat whose grade or EN 10204 type no longer meets the job, and any heat whose mill certificate is on paper only. The pack is a zip with the certificate, a CSV, every mill certificate behind it and a SHA-256 manifest.</p>
+  </section>
+
+  <!-- ───────── trace ───────── -->
+  <section class="card panel" id="panel-trace" hidden>
+    <h2>Where did this heat go?</h2>
+    <div class="row2">
+      <div class="field"><label for="t-find">Heat or lot number <span class="hint">part of it is enough</span></label><input type="text" id="t-find" maxlength="60"></div>
+      <div class="field"><label for="t-heat">Heat</label><select id="t-heat"></select></div>
+    </div>
+    <div id="trace-out"></div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Retained mill certificates</h2>
+    <p class="hint">Each certificate is kept for the retention period after the last shipment that carried its heat (or after receipt, if it never shipped).</p>
+    <div class="tablewrap">
+      <table class="breakdown" id="ret-table">
+        <thead><tr><th>Heat</th><th>Certificate</th><th>File</th><th class="num">Shipments</th><th>Last shipped</th><th>Retain until</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3 class="sub">Your details on the certificate</h3>
+    <form id="settings-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="st-company">Company</label><input type="text" id="st-company" name="company" maxlength="120"></div>
+        <div class="field"><label for="st-address">Address</label><input type="text" id="st-address" name="address" maxlength="300"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="st-signatory">Signatory</label><input type="text" id="st-signatory" name="signatory" maxlength="120"></div>
+        <div class="field"><label for="st-role">Role</label><input type="text" id="st-role" name="signatoryRole" maxlength="120" placeholder="Quality manager"></div>
+        <div class="field"><label for="st-ret">Keep certificates for <span class="hint">years — check your customers' requirements</span></label><input type="number" id="st-ret" name="retentionYears" min="1" max="100" step="1"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save settings</button>
+        <a class="btn ghost" href="/api/heats.csv">Download heat register (CSV)</a>
+      </div>
+    </form>
+    <p class="note" id="where"></p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed · nothing leaves this machine</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

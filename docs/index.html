@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Heat-Number Material Traceability Ledger · Open MSME</title>
+<meta name="description" content="A free, single-binary ledger for machine shops: receive raw material by heat number against its EN 10204 mill certificate, issue it to jobs, and ship every part with a traceability certificate and the retained mill certificates behind it.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Heat-Number Traceability <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Machining &amp; fabrication · India and the Philippines</p>
+    <h1>Heat-number material traceability ledger</h1>
+    <p class="lede">Raw material arrives with a heat number and a mill test certificate, and the link between them breaks once the material goes into a spreadsheet. This ledger keeps that link from the rack to the job to the shipment. Every shipment goes out with a traceability certificate and the mill certificates behind it. When a recall comes, you can trace the metal forward to every customer it reached.</p>
+    <div class="who">
+      <span class="pill">Job shops for auto, aerospace, oil &amp; gas, defence</span>
+      <span class="pill reg">EN 10204 2.1 / 2.2 / 3.1 / 3.2 · customer PPAP</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <ol class="steps">
+      <li><strong>Receive by heat.</strong> Log each heat or lot: heat number, mill, grade, form, size, supplier, PO and quantity, with the certificate number, its EN 10204 type and date. Attach the certificate file. It is stored under its SHA-256 fingerprint and never overwritten.</li>
+      <li><strong>Release only after review.</strong> Every new heat starts in quarantine. It can be released only with a certificate on file and three checks ticked: the heat marking matches the certificate, the grade matches the PO, and the results have been reviewed. Suspect heats go on hold, and failed ones are rejected.</li>
+      <li><strong>Issue to jobs, count the parts.</strong> The ledger refuses to issue material that is not released, is the wrong grade for the job, carries a weaker certificate than the customer accepts, or is more than is on the rack. Parts made are counted per heat per job.</li>
+      <li><strong>Ship with a certificate.</strong> Each shipment produces a printable traceability certificate, a CSV and a zip pack with every mill certificate behind it and a SHA-256 manifest. No heat can ship more parts than were made from it.</li>
+      <li><strong>Trace forward.</strong> Type part of a heat number. The ledger shows each job that drew the heat, the parts made, the shipments that carried them, the customers they reached, and what is still in the shop.</li>
+    </ol>
+
+    <h2>Worked example</h2>
+    <p>A shop in Pune receives 120.5 kg of Ø30 round bar from Mill One: <strong>heat A12345</strong>, AISI 316L, certificate MTC-9, <strong>EN 10204 3.1</strong>. The PDF is attached and fingerprinted. QA ticks the three checks and releases the heat.</p>
+    <p>Job <strong>J-1</strong> is for Acme Auto, part SHAFT rev B. It requires 316L and accepts nothing weaker than 3.1. Stores issues 40.25 kg of A12345 to J-1. A 2.2-certified heat of the same grade would be refused for this job, with the reason shown. The floor makes 200 shafts, counted against A12345.</p>
+    <p>Dispatch ships <strong>150</strong> on DC/2026/17. The ledger takes them from A12345 and builds the pack:</p>
+    <pre>trace-pack-DC_2026_17.zip
+  traceability-certificate.html   150 parts · heat A12345 · Mill One · 316L · MTC-9 · EN 10204 3.1 · sha256 9f2c…
+  traceability.csv
+  mill-certificates/A12345-9f2c1a7b.pdf
+  SHA256SUMS.txt</pre>
+    <p>Three months later Mill One writes that heat A12345 is suspect. QA puts it on hold, which blocks further issue at once. The forward trace reads:</p>
+    <pre>Heat A12345 (Mill One): 200 parts made on 1 job(s); 150 shipped in
+1 shipment(s) to 1 customer(s); 50 still in the shop; 80.25 kg of material on hand.
+
+customers reached   Acme Auto
+shipments           DC/2026/17  2026-04-10  Acme Auto  J-1  SHAFT  150 parts</pre>
+    <p>From now on, the certificate for DC/2026/17 prints a red <em>not clean</em> box naming the held heat.</p>
+
+    <h2>Who it's for</h2>
+    <p>Machine shops and fabricators in <strong>India</strong> and the <strong>Philippines</strong> making parts for automotive, aerospace, oil and gas or defence customers, where every part has to trace back to a mill certificate. It is built for the shop with one quality person, or none, who keeps this today in a spreadsheet and a box file.</p>
+
+    <h2>The rules it implements</h2>
+    <p><strong>EN 10204</strong> (Metallic products — Types of inspection documents) defines the four document types the tool records. <strong>2.1</strong> is a declaration of compliance with the order. <strong>2.2</strong> is a test report based on non-specific inspection. <strong>3.1</strong> is an inspection certificate based on specific inspection, validated by the manufacturer's authorised inspection representative, who is independent of manufacturing. <strong>3.2</strong> is also validated by the purchaser's or a named third party's representative.</p>
+    <p>Each job has a minimum type, and a heat with a weaker type is refused. The order 2.1 &lt; 2.2 &lt; 3.1 &lt; 3.2 is the usual reading, under which a 3.2 satisfies a 3.1 requirement. It is <em>this tool's convention</em>. Your customer's PO or drawing decides what is acceptable.</p>
+    <p><strong>Customer PPAP</strong> (the AIAG Production Part Approval Process, as your customer specifies it) includes material records. The ledger supplies the traceability records and certificate files for them. It does not generate a PPAP submission or any of its forms.</p>
+    <p><strong>Retention:</strong> certificates are listed with a keep-until date, by default 10 years after the last shipment that carried the heat. That default is <em>a convention, not a rule</em>. Check your customers' requirements, which differ by sector and contract, and change it under Settings.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary with nothing outside the Go standard library. You need Go 1.25 or later.</p>
+    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/heat-number-material-traceability-ledger
+cd heat-number-material-traceability-ledger
+go run .
+# open http://127.0.0.1:8080/
+
+# another port or data file
+go build &amp;&amp; ./heat-number-material-traceability-ledger -addr 127.0.0.1:8137 -data ~/qa/trace-data.json
+
+# the tests
+go test ./...</pre>
+    <p>It binds to loopback only. The ledger is one JSON file, and the certificates are kept in a <code>-certs</code> folder beside it. Both are written atomically with owner-only permissions. Back up the two together.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Quarantine until reviewed</h3><p>No certificate, no type, or an unticked check means no release. A changed certificate on a released heat sends it back for review.</p></div>
+      <div class="feat"><h3>Fingerprinted certificates</h3><p>Each file is stored under its SHA-256 and never overwritten. The pack re-checks every file before building and refuses one that has changed on disk.</p></div>
+      <div class="feat"><h3>Grade and cert gate at issue</h3><p>The wrong grade, a weaker EN 10204 type than the job accepts, or more than is on hand is refused, with the reason in plain words.</p></div>
+      <div class="feat"><h3>Exact mass balance</h3><p>Received, issued, returned, scrapped and on hand per heat, kept in thousandths as integers. Ten issues of 0.1 kg come to exactly 1 kg.</p></div>
+      <div class="feat"><h3>Can't orphan a shipped part</h3><p>Every edit is checked against the whole ledger. A deletion that would leave shipped parts without a heat is refused, and identifying fields lock once material has moved.</p></div>
+      <div class="feat"><h3>Recall in one click</h3><p>Forward trace from a heat to jobs, shipments and customers, and to the parts still in the shop.</p></div>
+    </div>
+
+    <div class="note">
+      <p><strong>What it does not do.</strong> It does not read or check the chemistry and mechanical values on a certificate. A person reviews them and ticks the box. It does not produce PPAP forms or first-article reports. It traces per heat per job, not per serial number. It has no user accounts or electronic signatures. It knows only what is recorded in it.</p>
+      <p>It is a record-keeping aid, not quality-system or legal advice. Confirm every requirement with your customer's PO, drawing and supplier quality manual.</p>
+    </div>
+
+    <h2>Privacy</h2>
+    <p>No account, no telemetry, no update check, and no outbound network call of any kind. The interface is embedded in the binary, and your ledger and certificates stay on your disk. The source is MIT-licensed on <a href="https://github.com/Sreenivas-Sadhu-Prabhakara/heat-number-material-traceability-ledger">GitHub</a>.</p>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

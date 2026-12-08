@@ -1,0 +1,18 @@
+# the built binary
+/heat-number-material-traceability-ledger
+/heat-number-material-traceability-ledger.exe
+
+# the ledger and its mill certificates — the owner's data, never commit them
+*-data.json
+*-data.json.tmp-*
+*-data-certs/
+heat-register.csv
+traceability-*.csv
+trace-pack-*.zip
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
